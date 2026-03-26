@@ -19,6 +19,7 @@ import java.util.Date
 class MmsReceiver : BroadcastReceiver(), KoinComponent {
     private val receiverSvc: ReceiverService by inject()
     private val logsService: LogsService by inject()
+    private val mmsContentObserver: MmsContentObserver by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.WAP_PUSH_RECEIVED_ACTION) {
@@ -65,7 +66,11 @@ class MmsReceiver : BroadcastReceiver(), KoinComponent {
 
             Log.d(TAG, "MMS received from ${mmsNotification.from}")
 
-            val mmsMessage = InboxMessage.Mms(
+            // Tell the content observer to watch for this MMS by sender
+            val sender = mmsNotification.from.substringBefore('/')
+            mmsContentObserver.expectMms(sender)
+
+            val mmsMessage = InboxMessage.MmsHeaders(
                 messageId = mmsNotification.messageId,
                 transactionId = mmsNotification.transactionId,
                 subject = mmsNotification.subject,
@@ -87,7 +92,7 @@ class MmsReceiver : BroadcastReceiver(), KoinComponent {
     companion object {
         private const val TAG = "MmsReceiver"
 
-        private val INSTANCE: MmsReceiver by lazy { MmsReceiver() }
+        val INSTANCE: MmsReceiver by lazy { MmsReceiver() }
 
         fun register(context: Context) {
             val filter = IntentFilter().apply {

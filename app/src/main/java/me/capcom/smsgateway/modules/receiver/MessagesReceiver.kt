@@ -52,7 +52,7 @@ class MessagesReceiver : BroadcastReceiver(), KoinComponent {
     companion object {
         private const val TAG = "MessagesReceiver"
 
-        private val INSTANCE: MessagesReceiver by lazy { MessagesReceiver() }
+        val INSTANCE: MessagesReceiver by lazy { MessagesReceiver() }
 
         fun register(context: Context) {
             unregister(context)
